@@ -2368,6 +2368,9 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 				r.Post("/batch-delete", h.BatchDeleteIssues)
 				r.Route("/{id}", func(r chi.Router) {
 					r.Get("/", h.GetIssue)
+					r.With(handler.RequireHumanActor).Get("/public-link", h.IssuePublicLink)
+					r.With(handler.RequireHumanActor).Put("/public-link", h.IssuePublicLink)
+					r.With(handler.RequireHumanActor).Delete("/public-link", h.IssuePublicLink)
 					r.Put("/", h.UpdateIssue)
 					r.Post("/description/edits", h.EditIssueDescription)
 					r.Post("/collab-ticket", h.CreateIssueCollabTicket)

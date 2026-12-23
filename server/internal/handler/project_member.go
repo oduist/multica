@@ -376,7 +376,11 @@ func (h *Handler) writeProjectUpdate(w http.ResponseWriter, r *http.Request, par
 			return db.Project{}, false
 		}
 	}
-	if access.visibility != "" {
+	if access.visibility != "" && access.visibility != project.Visibility {
+		if err := qtx.RevokeProjectIssuePublicLinks(ctx, db.RevokeProjectIssuePublicLinksParams{WorkspaceID: project.WorkspaceID, ProjectID: project.ID}); err != nil {
+			writeError(w, 500, "failed to revoke public links")
+			return db.Project{}, false
+		}
 		project, err = qtx.UpdateProjectVisibility(ctx, db.UpdateProjectVisibilityParams{
 			ID:          project.ID,
 			WorkspaceID: project.WorkspaceID,

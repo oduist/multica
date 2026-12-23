@@ -146,7 +146,10 @@ func (q *Queries) CreateProject(ctx context.Context, arg CreateProjectParams) (P
 }
 
 const deleteProject = `-- name: DeleteProject :exec
-DELETE FROM project WHERE id = $1 AND workspace_id = $2
+WITH removed_links AS (
+ DELETE FROM issue_public_link WHERE project_id=$1 AND issue_public_link.workspace_id=$2
+)
+DELETE FROM project WHERE project.id=$1 AND project.workspace_id=$2
 `
 
 type DeleteProjectParams struct {
@@ -584,6 +587,20 @@ func (q *Queries) RestoreProject(ctx context.Context, arg RestoreProjectParams) 
 		&i.FolderID,
 	)
 	return i, err
+}
+
+const revokeProjectIssuePublicLinks = `-- name: RevokeProjectIssuePublicLinks :exec
+DELETE FROM issue_public_link WHERE workspace_id=$1 AND project_id=$2
+`
+
+type RevokeProjectIssuePublicLinksParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	ProjectID   pgtype.UUID `json:"project_id"`
+}
+
+func (q *Queries) RevokeProjectIssuePublicLinks(ctx context.Context, arg RevokeProjectIssuePublicLinksParams) error {
+	_, err := q.db.Exec(ctx, revokeProjectIssuePublicLinks, arg.WorkspaceID, arg.ProjectID)
+	return err
 }
 
 const updateProject = `-- name: UpdateProject :one

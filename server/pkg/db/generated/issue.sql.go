@@ -412,6 +412,9 @@ const deleteIssue = `-- name: DeleteIssue :exec
 WITH target AS (
     SELECT issue.id FROM issue WHERE issue.id = $1 AND issue.workspace_id = $2
 ),
+cleared_public_link AS (
+ DELETE FROM issue_public_link WHERE workspace_id=$2 AND issue_id IN (SELECT target.id FROM target)
+),
 cleared_wakeup_receipts AS (
  DELETE FROM issue_wakeup_receipt WHERE wakeup_id IN (SELECT id FROM issue_wakeup WHERE issue_id IN (SELECT target.id FROM target))
 ),
@@ -2034,6 +2037,20 @@ func (q *Queries) ResolveIssueRequester(ctx context.Context, arg ResolveIssueReq
 	var originator_user_id pgtype.UUID
 	err := row.Scan(&originator_user_id)
 	return originator_user_id, err
+}
+
+const revokeIssuePublicLink = `-- name: RevokeIssuePublicLink :exec
+DELETE FROM issue_public_link WHERE workspace_id=$1 AND issue_id=$2
+`
+
+type RevokeIssuePublicLinkParams struct {
+	WorkspaceID pgtype.UUID `json:"workspace_id"`
+	IssueID     pgtype.UUID `json:"issue_id"`
+}
+
+func (q *Queries) RevokeIssuePublicLink(ctx context.Context, arg RevokeIssuePublicLinkParams) error {
+	_, err := q.db.Exec(ctx, revokeIssuePublicLink, arg.WorkspaceID, arg.IssueID)
+	return err
 }
 
 const setIssueMetadataKey = `-- name: SetIssueMetadataKey :one

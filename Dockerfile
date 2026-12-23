@@ -25,10 +25,14 @@ RUN cd server && CGO_ENABLED=0 go build -ldflags "-s -w" -o bin/backfill_codex_u
 RUN cd server && CGO_ENABLED=0 go build -ldflags "-s -w" -o bin/agent_secrets ./cmd/agent_secrets
 RUN cd server && CGO_ENABLED=0 go build -ldflags "-s -w" -o bin/rekey_secrets ./cmd/rekey_secrets
 
+FROM cloudflare/cloudflared:2026.10.5@sha256:1b1d34d0a9c0bfca9de72db8460d328db3f19edd2b96169114e3e893a97bbe53 AS tunnel
+
 # --- Runtime stage ---
 FROM alpine:3.21
 
 RUN apk add --no-cache ca-certificates tzdata
+
+COPY --from=tunnel /usr/local/bin/cloudflared /usr/local/bin/cloudflared
 
 WORKDIR /app
 

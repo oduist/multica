@@ -278,7 +278,7 @@ func (h *Handler) writeBatchIssue(ctx context.Context, workspaceID pgtype.UUID, 
 		if err != nil {
 			return out, err
 		}
-		out.issue, cancelled, err = updateIssueStoppingWakeups(ctx, q, *params)
+		out.issue, cancelled, err = updateIssueStoppingWakeups(ctx, q, *params, out.prev.ProjectID)
 		if err != nil {
 			return out, err
 		}

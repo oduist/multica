@@ -1327,6 +1327,16 @@ type IssueProperty struct {
 	Icon        string             `json:"icon"`
 }
 
+type IssuePublicLink struct {
+	IssueID     pgtype.UUID        `json:"issue_id"`
+	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	ProjectID   pgtype.UUID        `json:"project_id"`
+	Token       pgtype.UUID        `json:"token"`
+	Origin      string             `json:"origin"`
+	ExpiresAt   pgtype.Timestamptz `json:"expires_at"`
+	LeaseUntil  pgtype.Timestamptz `json:"lease_until"`
+}
+
 type IssuePullRequest struct {
 	IssueID       pgtype.UUID        `json:"issue_id"`
 	PullRequestID pgtype.UUID        `json:"pull_request_id"`

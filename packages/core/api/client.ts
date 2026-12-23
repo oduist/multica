@@ -32,7 +32,7 @@ import type { ZodType } from "zod";
 import { AgentRuntimeSchema, EMPTY_RUNTIME } from "../runtimes/schema";
 import type { IssueWakeup, IssueWakeupInput, IssueWakeupSummaryRow, PausedWakeup, SystemWakeup, WakeupRun, WorkspaceSystemWakeup } from "../types/issue-wakeup";
 import type { WorkspaceWakeupPage, WorkspaceWakeupFilters } from "../types/issue-wakeup";
-import { WorkspaceWakeupPageSchema, IssueWakeupSchema, IssueWakeupSummaryRowSchema, PausedWakeupSchema, SystemWakeupSchema, WakeupRunSchema, WorkspaceSystemWakeupSchema } from "./schemas";
+import { IssuePublicLinkResponseSchema, WorkspaceWakeupPageSchema, IssueWakeupSchema, IssueWakeupSummaryRowSchema, PausedWakeupSchema, SystemWakeupSchema, WakeupRunSchema, WorkspaceSystemWakeupSchema } from "./schemas";
 import { archivedInboxQuery, type ArchivedInboxFilters } from "../inbox/filters";
 import type { ArchivedInboxPage, ArchivedInboxFacets } from "../types/inbox";
 import { parseQoderConnection, parseQoderCatalog, type QoderInput } from "../runtimes/qoder-schema";
@@ -1907,6 +1907,19 @@ export class ApiClient {
 
   async disableIssueWakeup(issueId: string, wakeupId: string): Promise<void> {
     await this.fetch(`/api/issues/${encodeURIComponent(issueId)}/wakeups/${encodeURIComponent(wakeupId)}/disable`, { method: "POST" });
+  }
+
+  async issuePublicLink(id: string, method: "GET" | "PUT" = "GET") {
+    const raw = await this.fetch<unknown>(`/api/issues/${encodeURIComponent(id)}/public-link`, { method });
+    const parsed = parseWithFallback<{ link: { url: string; expires_at: string } | null } | null>(
+      raw, IssuePublicLinkResponseSchema, null, { endpoint: `${method} /api/issues/:id/public-link` },
+    );
+    if (!parsed || (method === "PUT" && !parsed.link)) throw new Error("Invalid public link response");
+    return parsed.link;
+  }
+
+  async revokeIssuePublicLink(id: string): Promise<void> {
+    await this.fetch(`/api/issues/${encodeURIComponent(id)}/public-link`, { method: "DELETE" });
   }
 
   async getIssue(id: string, options?: { signal?: AbortSignal }): Promise<Issue> {

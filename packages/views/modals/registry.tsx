@@ -12,6 +12,7 @@ import { MarkDuplicateIssueModal } from "./mark-duplicate-issue";
 import { AddChildIssueModal } from "./add-child-issue";
 import { AddBlockerIssueModal } from "./add-blocker-issue";
 import { AddProjectIssueModal } from "./add-project-issue";
+import { IssuePublicLinkDialog } from "./issue-public-link";
 import { RenameIssueModal } from "./rename-issue";
 import { RenameProjectModal } from "./rename-project";
 import { getProjectFoldersExtension } from "../extensions";
@@ -218,6 +219,12 @@ export function ModalRegistry() {
             onOpenChangeComplete={handleOpenChangeComplete}
             data={currentData}
           />
+        );
+        break;
+      case "issue-public-link":
+        activeModal = (
+          <IssuePublicLinkDialog key={sessionKey} issueId={String(currentData?.issueId)}
+            open={isOpen} onClose={close} onOpenChangeComplete={handleOpenChangeComplete} />
         );
         break;
       case "issue-rename":

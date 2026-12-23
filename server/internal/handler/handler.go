@@ -224,6 +224,7 @@ type RuntimeRecoveryNotifier interface {
 }
 
 type Handler struct {
+	shareTunnel            issueShareTunnel
 	InboxReads             *inboxread.Guard
 	InboxTrimmer           *inbox.Trimmer // nil leaves inboxes untrimmed
 	Queries                *db.Queries

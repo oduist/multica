@@ -5312,3 +5312,10 @@ export const WorkspaceListItemSchema = z.object({
 export const WorkspacePinnedSchema = z.object({
   pinned_at: z.iso.datetime({ offset: true }).nullable().catch(null),
 });
+
+export const IssuePublicLinkResponseSchema = z.object({
+  link: z.object({
+    url: z.url({ protocol: /^https$/ }),
+    expires_at: z.iso.datetime({ offset: true }),
+  }).nullable(),
+});
