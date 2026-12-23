@@ -32,6 +32,7 @@ import {
   Zap,
 } from "@multica/ui/icons";
 import { useIssueDeletion } from "@multica/core/issues/use-issue-deletion";
+import { useAuthStore } from "@multica/core/auth";
 import { useIsGuest } from "@multica/core/permissions";
 import type { AgentTask, Issue } from "@multica/core/types";
 import { quickActionListOptions } from "@multica/core/quick-actions";
@@ -117,7 +118,10 @@ export function IssueActionsMenuItems({
   const statusLabel = useStatusLabel(wsId);
   // Only the statuses the issue's workflow allows; entering a step that hands
   // the issue off confirms first, as in the status picker. (MUL-7420)
-  const { options: statusOptions, workflow } = useIssueStatusOptions(wsId, issue.project_id, issue.status);
+  const { options: statusOptions, workflow, project } = useIssueStatusOptions(wsId, issue.project_id, issue.status);
+  const userId = useAuthStore((s) => s.user?.id);
+  const canShare = !sidebar && !guest && issue.creator_type === "member" && issue.creator_id === userId &&
+    (!issue.project_id || project?.visibility === "workspace");
   const openModal = useModalStore((s) => s.open);
   const setStatus = (status: string) => {
     if (workflow && status !== issue.status && stepHandsOff(workflowStep(workflow, status))) {
@@ -448,6 +452,12 @@ export function IssueActionsMenuItems({
         <Link2 className="h-3.5 w-3.5" />
         {t(($) => $.actions.copy_link)}
       </P.Item>
+      {canShare && (
+        <P.Item onClick={() => openModal("issue-public-link", { issueId: issue.id })}>
+          <ExternalLink className="h-3.5 w-3.5" />
+          {t(($) => $.actions.public_link)}
+        </P.Item>
+      )}
       <P.Item onClick={copyTitleAsLink}>
         <Type className="h-3.5 w-3.5" />
         {t(($) => $.actions.copy_title_as_link)}

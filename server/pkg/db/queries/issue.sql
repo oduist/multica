@@ -462,6 +462,9 @@ LIMIT 1;
 WITH target AS (
     SELECT issue.id FROM issue WHERE issue.id = $1 AND issue.workspace_id = $2
 ),
+cleared_public_link AS (
+ DELETE FROM issue_public_link WHERE workspace_id=$2 AND issue_id IN (SELECT target.id FROM target)
+),
 cleared_wakeup_receipts AS (
  DELETE FROM issue_wakeup_receipt WHERE wakeup_id IN (SELECT id FROM issue_wakeup WHERE issue_id IN (SELECT target.id FROM target))
 ),
@@ -738,3 +741,6 @@ WHERE t.id = sqlc.arg(origin_id)::uuid
   AND t.originator_source = 'direct_human'
   AND (sqlc.arg(origin_type)::text = 'quick_create'
        OR (sqlc.arg(origin_type)::text = 'agent_create' AND t.trigger_evidence_kind = 'chat'));
+
+-- name: RevokeIssuePublicLink :exec
+DELETE FROM issue_public_link WHERE workspace_id=$1 AND issue_id=$2;

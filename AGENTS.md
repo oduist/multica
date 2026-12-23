@@ -1,6 +1,6 @@
 # Repository Instructions
 
-This codebase is yours: what it's for and how it's built are your call, and you'll keep building on it.
+This repository is the **oduist/multica fork** of **multica-ai/multica**. Read [LOCAL_CHANGES.md](LOCAL_CHANGES.md) first. Preserve the fork's behavior when merging, rebasing, or porting upstream changes, even when Git reports a clean merge. Update the register in the same change whenever you add, modify, or intentionally retire a fork customization.
 
 Multica is a task management platform where people and agents collaborate on issues. These instructions apply to all coding agents working in this repository.
 

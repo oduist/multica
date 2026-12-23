@@ -972,6 +972,7 @@ func main() {
 	signal.Stop(quit)
 
 	slog.Info("shutting down server")
+	defer h.CloseIssueShareTunnel()
 
 	// The order below is the contract, and shutdown.go is where it is stated
 	// and pinned. The one that is not self-evident: the WeCom dispatcher must

@@ -300,7 +300,7 @@ func (h *Handler) updateIssueWithStatusGuard(ctx context.Context, workspaceID pg
 		if innerErr != nil {
 			return innerErr
 		}
-		issue, cancelledWakeups, innerErr = updateIssueStoppingWakeups(ctx, q, params)
+		issue, cancelledWakeups, innerErr = updateIssueStoppingWakeups(ctx, q, params, current.ProjectID)
 		return innerErr
 	})
 	if err != nil {
@@ -329,8 +329,11 @@ func lockIssueForFieldUpdate(ctx context.Context, q *db.Queries, workspaceID pgt
 // into a done/closed status, ends its wakeups with the same queries. Callers
 // run it inside the status write's transaction and broadcast the returned runs
 // after commit.
-func updateIssueStoppingWakeups(ctx context.Context, q *db.Queries, params db.UpdateIssueParams) (db.Issue, []db.AgentTaskQueue, error) {
+func updateIssueStoppingWakeups(ctx context.Context, q *db.Queries, params db.UpdateIssueParams, previousProject pgtype.UUID) (db.Issue, []db.AgentTaskQueue, error) {
 	issue, err := q.UpdateIssue(ctx, params)
+	if err == nil && previousProject != issue.ProjectID {
+		err = q.RevokeIssuePublicLink(ctx, db.RevokeIssuePublicLinkParams{WorkspaceID: issue.WorkspaceID, IssueID: issue.ID})
+	}
 	if err != nil || !params.Status.Valid {
 		return issue, nil, err
 	}
@@ -4012,7 +4015,7 @@ func (h *Handler) updateIssueAtomically(ctx context.Context, workspaceID pgtype.
 	}
 	refreshUntouchedNullableIssueParams(&params, current, rawFields, workflowAssignee)
 
-	issue, cancelledWakeups, err := updateIssueStoppingWakeups(ctx, qtx, params)
+	issue, cancelledWakeups, err := updateIssueStoppingWakeups(ctx, qtx, params, current.ProjectID)
 	if err != nil {
 		return db.Issue{}, current, false, fmt.Errorf("update locked issue: %w", err)
 	}

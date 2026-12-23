@@ -70,7 +70,10 @@ RETURNING *;
 
 -- name: DeleteProject :exec
 -- Defense-in-depth: workspace_id is a SQL-layer tenant guard. See DeleteIssue.
-DELETE FROM project WHERE id = $1 AND workspace_id = $2;
+WITH removed_links AS (
+ DELETE FROM issue_public_link WHERE project_id=sqlc.arg(id) AND issue_public_link.workspace_id=sqlc.arg(workspace_id)
+)
+DELETE FROM project WHERE project.id=sqlc.arg(id) AND project.workspace_id=sqlc.arg(workspace_id);
 
 -- name: CountIssuesByProject :one
 SELECT count(*) FROM issue
@@ -128,3 +131,6 @@ WHERE i.workspace_id = sqlc.arg('workspace_id')::uuid
   )
 ORDER BY a.created_at DESC, a.id DESC
 LIMIT sqlc.arg('row_limit');
+
+-- name: RevokeProjectIssuePublicLinks :exec
+DELETE FROM issue_public_link WHERE workspace_id=$1 AND project_id=$2;
